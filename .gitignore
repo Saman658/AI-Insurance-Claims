@@ -1,0 +1,11 @@
+
+# Supabase diagnostic files
+/supabase_insert_err.txt
+/supabase_out.txt
+/supabase_out2.txt
+
+# Local test files and results
+**/test-insert.json
+**/test-insert.ps1
+**/test-results/
+**/.claude/
