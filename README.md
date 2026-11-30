@@ -1,149 +1,142 @@
-# 🛡️ AI Insurance Claims Management System
+# Insurance Claims Submission App
 
-A mobile-friendly insurance claims submission application built with **Expo, React Native, TypeScript, and Supabase**.
+A mobile-friendly insurance claims submission app built with Expo, React Native, TypeScript, and Supabase. Customers can provide claim details, attach supporting PDFs and photos, and receive a claim reference after submission.
 
-The application allows customers to submit insurance claims, provide accident details, upload supporting documents and photos, and receive a unique claim reference number.
+> **Project scope:** The app currently supports claim submission and file uploads. AI-based claim assessment is not implemented.
 
-## ✨ Features
+## Project Overview
 
-- Customer claim submission form
-- Customer name and policy number
-- Multiple claim types
-- Accident date and description
-- PDF document upload
-- Accident photo upload
-- Date validation
-- Supabase database integration
-- Supabase Storage integration
-- Unique claim reference number
-- Claim submission success screen
-- Responsive web interface
+This project provides a frontend workflow for submitting insurance claims. It collects customer and policy details, claim information, and supporting files; uploads files to Supabase Storage; and records claim data in a Supabase database.
 
-## 🛠️ Technologies Used
+The app is configured to run on the web through Expo. Native Expo start scripts are also available in the mobile app package.
 
-| Technology | Purpose |
+## Screenshots
+
+![Insurance claims app screenshot](./Screenshot%202026-11-30%20105935.png)
+
+## Features
+
+- Submit a claim with customer name, policy number, claim type, incident date, and description
+- Choose from the available claim types: Car Accident, Health, and Property
+- Select and upload multiple PDF documents
+- Select and upload multiple accident photos
+- Validate the incident date before submission
+- Save claim details and uploaded-file metadata using Supabase
+- Display a claim reference and submission confirmation
+- Run the Expo app in a web browser
+
+## Technologies Used
+
+| Technology | Role |
 |---|---|
-| React Native | User interface |
-| Expo | Application development |
-| TypeScript | Type safety |
-| Supabase | Backend and database |
-| Supabase Storage | File uploads |
-| JavaScript | Application logic |
+| [Expo](https://expo.dev/) | App development and platform tooling |
+| [React Native](https://reactnative.dev/) | Shared interface components |
+| [React Native Web](https://necolas.github.io/react-native-web/) | Web rendering for React Native components |
+| [TypeScript](https://www.typescriptlang.org/) | Typed application code |
+| [Supabase JavaScript client](https://supabase.com/docs/reference/javascript/introduction) | Database and Storage access |
+| `expo-document-picker` | PDF document selection |
+| `expo-image-picker` | Photo selection |
+| npm | Dependency installation and package scripts |
 
-## 📁 Project Structure
+## Project Structure
 
 ```text
 AI-Insurance-Claims/
-│
 ├── README.md
 ├── .gitignore
-│
+├── Screenshot 2026-11-30 105935.png
+├── screenshots/
+│   └── .gitkeep
 └── apps/
     └── mobile/
         ├── App.tsx
         ├── supabase.tsx
+        ├── index.ts
         ├── app.json
         ├── package.json
         ├── package-lock.json
-        ├── assets/
-        └── .env.local
+        ├── eslint.config.js
+        ├── tsconfig.json
+        ├── test-button.spec.ts
+        ├── .gitignore
+        ├── AGENTS.md
+        ├── LICENSE
+        └── assets/
 ```
 
-## 🚀 Getting Started
+## Installation and Setup
 
-### 1. Clone the repository
+### Prerequisites
 
-```bash
-git clone https://github.com/Saman658/AI-Insurance-Claims.git
-```
+- Node.js and npm
+- A Supabase project configured with the database table, Storage bucket, and access policies described below
 
-### 2. Open the mobile application folder
+### Run locally
 
-```bash
-cd AI-Insurance-Claims/apps/mobile
-```
+1. Clone the repository and enter the app directory:
 
-### 3. Install dependencies
+   ```bash
+   git clone https://github.com/Saman658/AI-Insurance-Claims.git
+   cd AI-Insurance-Claims/apps/mobile
+   ```
 
-```bash
-npm install
-```
+2. Install dependencies:
 
-### 4. Configure environment variables
+   ```bash
+   npm install
+   ```
 
-Create a `.env.local` file inside `apps/mobile/`.
+3. Configure the Supabase environment variables as described in [Supabase Configuration](#supabase-configuration).
 
-Add your Supabase project credentials:
+4. Start the web app:
 
-```env
-EXPO_PUBLIC_SUPABASE_URL=YOUR_SUPABASE_PROJECT_URL
-EXPO_PUBLIC_SUPABASE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
-```
+   ```bash
+   npm run web
+   ```
 
-Replace the placeholders with your own Supabase project values.
+   Expo prints a local URL in the terminal. Open that URL in your browser.
 
-**Never upload `.env.local` or secret keys to GitHub.**
+Other available package scripts include `npm start`, `npm run android`, `npm run ios`, and `npm run lint`. They are defined in `apps/mobile/package.json`; using the native platform commands may require the corresponding development environment.
 
-### 5. Start the application
+## Supabase Configuration
 
-```bash
-npx expo start --web
-```
+The app reads the Supabase project URL and client key from environment variables in `apps/mobile/supabase.tsx`.
 
-Open the local URL shown in your terminal.
+1. In the Supabase project dashboard, obtain the project URL and a **publishable key** (or the legacy `anon` key, if that is what the project provides).
+2. Create `apps/mobile/.env.local` with:
 
-## 🗄️ Supabase Configuration
+   ```env
+   EXPO_PUBLIC_SUPABASE_URL=YOUR_SUPABASE_PROJECT_URL
+   EXPO_PUBLIC_SUPABASE_KEY=YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY
+   ```
 
-The application uses:
+3. In Supabase, configure the resources and permissions expected by the app:
+   - A `claims` table with columns matching the fields inserted by the app: `claim_reference`, `full_name`, `policy_number`, `claim_type`, `description`, `incident_date`, `documents`, `photos`, and `status`.
+   - A Storage bucket named `claim-files` that allows the intended uploads.
+   - Database and Storage access policies appropriate for the app's users and deployment.
 
-- Supabase project
-- `claims` database table
-- `claim-files` Storage bucket
+The repository does not include Supabase schema or policy configuration. Set up and verify these resources in your own Supabase project; do not assume that a table or bucket has been created or secured automatically.
 
-The claims table stores information such as:
+## Security
 
-- Claim reference
-- Customer name
-- Policy number
-- Claim type
-- Accident description
-- Incident date
-- Uploaded document paths
-- Uploaded photo paths
-- Claim status
-- Creation timestamp
+- Keep `.env.local` and all credentials out of version control. The app's `.gitignore` excludes local `.env*.local` files; verify that no credentials are committed.
+- Expo variables prefixed with `EXPO_PUBLIC_` are included in the client-side app and should be treated as public. Use only a Supabase publishable key or legacy `anon` key intended for client use.
+- **Never** put a Supabase service-role key, database password, or other secret in the app, an `EXPO_PUBLIC_` variable, or this repository.
+- Configure and test Supabase Row Level Security (RLS) and Storage policies for your use case. Do not rely on the client to enforce access control, and do not enable unrestricted public access to customer claims or uploaded files.
+- Claims can contain sensitive personal information. Apply appropriate access controls and data-handling practices before using real customer data.
 
-Configure the required database permissions and Storage policies before using your own Supabase project.
+## Future Improvements
 
-Keep customer claim records private. Do not create unrestricted public read access to insurance data.
+Potential follow-up work—not currently implemented—could include:
 
-## 🧪 Tested Functionality
+- An administrative view for reviewing and managing submitted claims
+- Claim status tracking for customers
+- Additional validation and clearer form error feedback
+- Automated tests for claim submission and upload workflows
+- AI-based claim assessment or document analysis, designed with appropriate human review and safeguards
 
-- Claim form submission
-- Date validation
-- PDF document upload
-- Accident photo upload
-- Supabase database insertion
-- Successful claim confirmation
-- Unique claim reference generation
+## Developer
 
-## 🔐 Security Notes
-
-- Environment variables are excluded from Git.
-- Supabase secret keys must never be exposed in frontend code.
-- Database access should follow appropriate Row Level Security policies.
-- Customer information and uploaded files should be protected.
-
-## 👩‍💻 Developer
-
-**Sehrish Tanzeel**
-
-Frontend Developer | Web Development & AI Tools
-
+**Sehrish Tanzeel**  
+Frontend Developer | Web Development & AI Tools  
 GitHub: [@Saman658](https://github.com/Saman658)
-
-## 📌 Project Status
-
-Core claim submission and file upload functionality implemented and tested.
-
-Future improvements may include AI-based claim assessment, automated document analysis, and an administrative dashboard.
